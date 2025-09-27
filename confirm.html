@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Konfirmasi Booking</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800">
+  <div class="max-w-lg mx-auto px-4 py-8">
+    <div class="bg-white rounded-xl shadow p-6">
+      <h1 class="text-2xl font-bold mb-4">Konfirmasi Booking</h1>
+      <div id="booking-detail" class="space-y-3"></div>
+      <a href="index.html" class="block mt-6 text-center py-3 bg-green-600 text-white rounded-lg hover:bg-green-700">
+        Kembali ke Beranda
+      </a>
+    </div>
+  </div>
+
+  <script>
+    const bookingData = JSON.parse(localStorage.getItem("booking"));
+
+    const detailDiv = document.getElementById("booking-detail");
+    if (bookingData) {
+      detailDiv.innerHTML = `
+        <p><strong>Hotel:</strong> ${bookingData.hotel}</p>
+        <p><strong>Lokasi:</strong> ${bookingData.location}</p>
+        <p><strong>Nama:</strong> ${bookingData.name}</p>
+        <p><strong>Check-in:</strong> ${bookingData.checkin}</p>
+        <p><strong>Check-out:</strong> ${bookingData.checkout}</p>
+        <p><strong>Jumlah Tamu:</strong> ${bookingData.guests}</p>
+        <p><strong>Total Harga:</strong> Rp ${(bookingData.price).toLocaleString()}</p>
+      `;
+    } else {
+      detailDiv.innerHTML = `<p class="text-gray-500 text-center">Data booking tidak ditemukan.</p>`;
+    }
+  </script>
+</body>
+</html>

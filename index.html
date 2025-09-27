@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Booking Hotel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800">
+  <div class="max-w-6xl mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold text-center mb-6">Temukan Hotel Impianmu</h1>
+
+    <!-- Search & Filter Bar -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+      <input type="text" id="search" placeholder="Cari hotel..."
+        class="flex-1 p-3 rounded-xl border border-gray-300 shadow-sm focus:ring-2 focus:ring-blue-400 focus:outline-none">
+
+      <select id="filter-location"
+        class="p-3 rounded-xl border border-gray-300 shadow-sm focus:ring-2 focus:ring-blue-400">
+        <option value="">Semua Lokasi</option>
+        <option value="Jakarta">Jakarta</option>
+        <option value="Bandung">Bandung</option>
+        <option value="Bali">Bali</option>
+        <option value="Yogyakarta">Yogyakarta</option>
+        <option value="Surabaya">Surabaya</option>
+      </select>
+
+      <select id="filter-price"
+        class="p-3 rounded-xl border border-gray-300 shadow-sm focus:ring-2 focus:ring-blue-400">
+        <option value="">Semua Harga</option>
+        <option value="low">Di bawah 400rb</option>
+        <option value="mid">400rb - 600rb</option>
+        <option value="high">Di atas 600rb</option>
+      </select>
+
+      <select id="filter-rating"
+        class="p-3 rounded-xl border border-gray-300 shadow-sm focus:ring-2 focus:ring-blue-400">
+        <option value="">Semua Rating</option>
+        <option value="4">⭐ 4+ ke atas</option>
+        <option value="3">⭐ 3+ ke atas</option>
+        <option value="2">⭐ 2+ ke atas</option>
+      </select>
+
+      <select id="sort"
+        class="p-3 rounded-xl border border-gray-300 shadow-sm focus:ring-2 focus:ring-blue-400">
+        <option value="">Urutkan</option>
+        <option value="price-asc">Harga: Termurah</option>
+        <option value="price-desc">Harga: Termahal</option>
+        <option value="rating-desc">Rating: Tertinggi</option>
+        <option value="rating-asc">Rating: Terendah</option>
+      </select>
+    </div>
+
+    <!-- Hotel List -->
+    <div id="hotel-list" class="grid sm:grid-cols-2 md:grid-cols-3 gap-6"></div>
+  </div>
+
+  <script>
+    const hotels = [
+      {id: 1, name: "Hotel Mawar", location: "Jakarta", price: 450000, rating: 4.5, promo: 20, bestSeller: true, image: "https://picsum.photos/seed/hotelmawar/400/250"},
+      {id: 2, name: "Hotel Melati", location: "Bandung", price: 320000, rating: 3.8, promo: 10, bestSeller: false, image: "https://picsum.photos/seed/hotelmelati/400/250"},
+      {id: 3, name: "Hotel Anggrek", location: "Bali", price: 780000, rating: 4.7, promo: 0, bestSeller: true, image: "https://picsum.photos/seed/hotelanggrek/400/250"},
+      {id: 4, name: "Hotel Kenanga", location: "Yogyakarta", price: 400000, rating: 3.2, promo: 15, bestSeller: false, image: "https://picsum.photos/seed/hotelkenanga/400/250"},
+      {id: 5, name: "Hotel Sakura", location: "Surabaya", price: 500000, rating: 4.0, promo: 0, bestSeller: false, image: "https://picsum.photos/seed/hotelsakura/400/250"}
+    ];
+
+    const hotelList = document.getElementById('hotel-list');
+    const searchInput = document.getElementById('search');
+    const filterLocation = document.getElementById('filter-location');
+    const filterPrice = document.getElementById('filter-price');
+    const filterRating = document.getElementById('filter-rating');
+    const sortSelect = document.getElementById('sort');
+
+    function renderStars(rating) {
+      let starsHTML = "";
+      const fullStars = Math.floor(rating);
+      const halfStar = rating % 1 >= 0.5;
+
+      for (let i = 0; i < fullStars; i++) {
+        starsHTML += `<svg class="w-5 h-5 inline text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.975a1 1 0 00.95.69h4.178c.969 0 1.371 1.24.588 1.81l-3.385 2.46a1 1 0 00-.364 1.118l1.287 3.974c.3.922-.755 1.688-1.54 1.118l-3.385-2.46a1 1 0 00-1.176 0l-3.385 2.46c-.784.57-1.838-.196-1.539-1.118l1.287-3.974a1 1 0 00-.364-1.118L2.045 9.402c-.783-.57-.38-1.81.588-1.81h4.178a1 1 0 00.95-.69l1.287-3.975z"/></svg>`;
+      }
+
+      if (halfStar) {
+        starsHTML += `<svg class="w-5 h-5 inline text-yellow-400" viewBox="0 0 20 20"><defs><linearGradient id="half"><stop offset="50%" stop-color="currentColor"/><stop offset="50%" stop-color="transparent"/></linearGradient></defs><path fill="url(#half)" d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.975a1 1 0 00.95.69h4.178c.969 0 1.371 1.24.588 1.81l-3.385 2.46a1 1 0 00-.364 1.118l1.287 3.974c.3.922-.755 1.688-1.54 1.118l-3.385-2.46a1 1 0 00-1.176 0l-3.385 2.46c-.784.57-1.838-.196-1.539-1.118l1.287-3.974a1 1 0 00-.364-1.118L2.045 9.402c-.783-.57-.38-1.81.588-1.81h4.178a1 1 0 00.95-.69l1.287-3.975z"/></svg>`;
+      }
+
+      return `<div class="flex items-center gap-1">${starsHTML}<span class="text-gray-500 text-sm ml-1">${rating.toFixed(1)}</span></div>`;
+    }
+
+    function renderHotels() {
+      const searchTerm = searchInput.value.toLowerCase();
+      const locationFilter = filterLocation.value;
+      const priceFilter = filterPrice.value;
+      const ratingFilter = filterRating.value;
+      const sortOption = sortSelect.value;
+
+      let filteredHotels = hotels
+        .filter(hotel => hotel.name.toLowerCase().includes(searchTerm))
+        .filter(hotel => locationFilter === "" || hotel.location === locationFilter)
+        .filter(hotel => {
+          if (priceFilter === "low") return hotel.price < 400000;
+          if (priceFilter === "mid") return hotel.price >= 400000 && hotel.price <= 600000;
+          if (priceFilter === "high") return hotel.price > 600000;
+          return true;
+        })
+        .filter(hotel => ratingFilter === "" || hotel.rating >= parseFloat(ratingFilter));
+
+      if (sortOption === "price-asc") filteredHotels.sort((a, b) => a.price - b.price);
+      if (sortOption === "price-desc") filteredHotels.sort((a, b) => b.price - a.price);
+      if (sortOption === "rating-desc") filteredHotels.sort((a, b) => b.rating - a.rating);
+      if (sortOption === "rating-asc") filteredHotels.sort((a, b) => a.rating - b.rating);
+
+      hotelList.innerHTML = "";
+      filteredHotels.forEach(hotel => {
+        hotelList.innerHTML += `
+          <div class="bg-white rounded-xl shadow hover:shadow-lg transition overflow-hidden relative">
+            ${hotel.promo > 0 ? `<span class="absolute top-2 left-2 bg-red-500 text-white text-xs px-2 py-1 rounded-lg shadow">Diskon ${hotel.promo}%</span>` : ""}
+            ${hotel.bestSeller ? `<span class="absolute top-2 right-2 bg-yellow-400 text-black text-xs px-2 py-1 rounded-lg shadow font-bold">⭐ Best Seller</span>` : ""}
+            <img src="${hotel.image}" class="w-full h-40 object-cover">
+            <div class="p-4">
+              <h3 class="text-lg font-semibold">${hotel.name}</h3>
+              <p class="text-gray-500 text-sm">${hotel.location}</p>
+              ${renderStars(hotel.rating)}
+              <p class="text-blue-600 font-bold mt-2">Rp ${hotel.price.toLocaleString()} / malam</p>
+              <a href="hotel-detail.html?id=${hotel.id}"
+                 class="inline-block mt-3 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                 Lihat Detail
+              </a>
+            </div>
+          </div>`;
+      });
+
+      if (filteredHotels.length === 0) {
+        hotelList.innerHTML = `<p class="text-center col-span-full text-gray-500">Tidak ada hotel ditemukan.</p>`;
+      }
+    }
+
+    searchInput.addEventListener('input', renderHotels);
+    filterLocation.addEventListener('change', renderHotels);
+    filterPrice.addEventListener('change', renderHotels);
+    filterRating.addEventListener('change', renderHotels);
+    sortSelect.addEventListener('change', renderHotels);
+
+    renderHotels();
+  </script>
+</body>
+</html>

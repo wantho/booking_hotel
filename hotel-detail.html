@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Detail Hotel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800">
+  <div class="max-w-4xl mx-auto px-4 py-8">
+    <a href="index.html" class="text-blue-600 hover:underline">&larr; Kembali ke Daftar Hotel</a>
+
+    <div id="hotel-detail" class="bg-white rounded-xl shadow mt-4 overflow-hidden"></div>
+  </div>
+
+  <script>
+    // Data hotel harus sama dengan index.html agar konsisten
+    const hotels = [
+      {id: 1, name: "Hotel Mawar", location: "Jakarta", price: 450000, rating: 4.5, promo: 20, bestSeller: true, image: "https://picsum.photos/seed/hotelmawar/800/400", description: "Hotel mewah dengan fasilitas lengkap di pusat Jakarta, cocok untuk liburan atau perjalanan bisnis."},
+      {id: 2, name: "Hotel Melati", location: "Bandung", price: 320000, rating: 3.8, promo: 10, bestSeller: false, image: "https://picsum.photos/seed/hotelmelati/800/400", description: "Hotel budget dengan suasana nyaman, dekat pusat perbelanjaan di Bandung."},
+      {id: 3, name: "Hotel Anggrek", location: "Bali", price: 780000, rating: 4.7, promo: 0, bestSeller: true, image: "https://picsum.photos/seed/hotelanggrek/800/400", description: "Resort tepi pantai dengan pemandangan laut yang memukau, pilihan favorit wisatawan di Bali."},
+      {id: 4, name: "Hotel Kenanga", location: "Yogyakarta", price: 400000, rating: 3.2, promo: 15, bestSeller: false, image: "https://picsum.photos/seed/hotelkenanga/800/400", description: "Hotel sederhana yang terletak dekat Malioboro, cocok untuk backpacker dan keluarga."},
+      {id: 5, name: "Hotel Sakura", location: "Surabaya", price: 500000, rating: 4.0, promo: 0, bestSeller: false, image: "https://picsum.photos/seed/hotelsakura/800/400", description: "Hotel modern dengan fasilitas gym dan kolam renang, cocok untuk perjalanan bisnis di Surabaya."}
+    ];
+
+    function renderStars(rating) {
+      let starsHTML = "";
+      const fullStars = Math.floor(rating);
+      const halfStar = rating % 1 >= 0.5;
+
+      for (let i = 0; i < fullStars; i++) {
+        starsHTML += `<svg class="w-5 h-5 inline text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.975a1 1 0 00.95.69h4.178c.969 0 1.371 1.24.588 1.81l-3.385 2.46a1 1 0 00-.364 1.118l1.287 3.974c.3.922-.755 1.688-1.54 1.118l-3.385-2.46a1 1 0 00-1.176 0l-3.385 2.46c-.784.57-1.838-.196-1.539-1.118l1.287-3.974a1 1 0 00-.364-1.118L2.045 9.402c-.783-.57-.38-1.81.588-1.81h4.178a1 1 0 00.95-.69l1.287-3.975z"/></svg>`;
+      }
+
+      if (halfStar) {
+        starsHTML += `<svg class="w-5 h-5 inline text-yellow-400" viewBox="0 0 20 20"><defs><linearGradient id="half"><stop offset="50%" stop-color="currentColor"/><stop offset="50%" stop-color="transparent"/></linearGradient></defs><path fill="url(#half)" d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.975a1 1 0 00.95.69h4.178c.969 0 1.371 1.24.588 1.81l-3.385 2.46a1 1 0 00-.364 1.118l1.287 3.974c.3.922-.755 1.688-1.54 1.118l-3.385-2.46a1 1 0 00-1.176 0l-3.385 2.46c-.784.57-1.838-.196-1.539-1.118l1.287-3.974a1 1 0 00-.364-1.118L2.045 9.402c-.783-.57-.38-1.81.588-1.81h4.178a1 1 0 00.95-.69l1.287-3.975z"/></svg>`;
+      }
+
+      return `<div class="flex items-center gap-1">${starsHTML}<span class="text-gray-500 text-sm ml-1">${rating.toFixed(1)}</span></div>`;
+    }
+
+    // Ambil ID dari URL
+    const params = new URLSearchParams(window.location.search);
+    const hotelId = parseInt(params.get("id"));
+
+    const hotel = hotels.find(h => h.id === hotelId);
+    const hotelDetailDiv = document.getElementById("hotel-detail");
+
+    if (hotel) {
+      hotelDetailDiv.innerHTML = `
+        <div class="relative">
+          ${hotel.promo > 0 ? `<span class="absolute top-3 left-3 bg-red-500 text-white text-sm px-3 py-1 rounded-lg shadow">Diskon ${hotel.promo}%</span>` : ""}
+          ${hotel.bestSeller ? `<span class="absolute top-3 right-3 bg-yellow-400 text-black text-sm px-3 py-1 rounded-lg shadow font-bold">⭐ Best Seller</span>` : ""}
+          <img src="${hotel.image}" alt="${hotel.name}" class="w-full h-64 object-cover">
+        </div>
+        <div class="p-6">
+          <h1 class="text-2xl font-bold">${hotel.name}</h1>
+          <p class="text-gray-600">${hotel.location}</p>
+          <div class="mt-2">${renderStars(hotel.rating)}</div>
+          <p class="text-blue-600 text-xl font-bold mt-4">Rp ${hotel.price.toLocaleString()} / malam</p>
+          <p class="mt-4 text-gray-700">${hotel.description}</p>
+          <a href="booking.html?id=${hotel.id}" class="inline-block mt-6 px-5 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+            Pesan Sekarang
+          </a>
+        </div>
+      `;
+    } else {
+      hotelDetailDiv.innerHTML = `<p class="p-6 text-center text-gray-500">Hotel tidak ditemukan.</p>`;
+    }
+  </script>
+</body>
+</html>
